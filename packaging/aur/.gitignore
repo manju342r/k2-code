@@ -1,0 +1,9 @@
+src/
+pkg/
+*.AppImage
+*.pkg.tar.zst
+.SRCINFO
+k2code-bin-*.png
+k2code-bin-*-LICENSE
+k2code-nightly-bin-*.png
+k2code-nightly-bin-*-LICENSE

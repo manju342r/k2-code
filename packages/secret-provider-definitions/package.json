@@ -1,0 +1,15 @@
+{
+  "name": "@k2code/secret-provider-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "dependencies": {
+    "@k2code/secret-provider-core": "workspace:*",
+    "@k2code/secret-provider-onepassword": "workspace:*"
+  }
+}

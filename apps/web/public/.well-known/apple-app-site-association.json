@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ARK85ZXQ4Z.com.k2code.app",
+          "ARK85ZXQ4Z.com.k2code.app.preview",
+          "ARK85ZXQ4Z.com.k2code.app.dev"
+        ],
+        "components": [{ "/": "/threads/*" }]
+      }
+    ]
+  }
+}
