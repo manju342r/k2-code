@@ -9,8 +9,9 @@ K2 Code is a fast, minimal desktop app for working with AI coding agents. Bring 
 | Platform                   | Download                                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | macOS (Apple Silicon, M1+) | [K2-Code-0.1.1-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-arm64.dmg) |
-| Windows                    | Coming soon                                                                                                      |
-| Linux                      | Coming soon                                                                                                      |
+| Windows 10/11 (x64)        | [K2-Code-0.1.1-x64.exe](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-x64.exe)     |
+| Linux (x64), AppImage      | [K2-Code-x86_64.AppImage](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-x86_64.AppImage) |
+| Linux (x64), Debian/Ubuntu | [K2-Code-0.1.1-amd64.deb](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-amd64.deb) |
 
 All builds are on the [Releases page](https://github.com/manju342r/k2-code/releases).
 
@@ -20,6 +21,15 @@ All builds are on the [Releases page](https://github.com/manju342r/k2-code/relea
 2. This beta build is not yet signed by Apple, so macOS blocks the first launch. Right-click **K2 Code** in Applications, choose **Open**, then click **Open** again.
 
 After the first launch, it opens normally.
+
+### Installing on Windows
+
+Run `K2-Code-0.1.1-x64.exe`. It installs for your user account without needing admin rights and adds K2 Code to the Start menu. This beta isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
+
+### Installing on Linux
+
+- **AppImage:** `chmod +x K2-Code-x86_64.AppImage`, then run it.
+- **Debian/Ubuntu:** `sudo apt install ./K2-Code-0.1.1-amd64.deb`, then open K2 Code from your app menu.
 
 ## Features
 
@@ -32,7 +42,7 @@ After the first launch, it opens normally.
 
 ## Requirements
 
-- A Mac with Apple Silicon (M1 or newer). Windows and Linux builds are coming.
+- macOS on Apple Silicon (M1 or newer), Windows 10/11 (x64), or Linux (x64).
 - At least one coding-agent CLI installed and signed in, such as Codex or Claude Code.
 
 ## Build from source
