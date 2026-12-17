@@ -2,12 +2,49 @@
 
 <img src="assets/icon.svg" alt="K2 Code" width="96" height="96" />
 
-K2 Code is a coding-agent workspace for desktop, web, and mobile.
+K2 Code is a fast, minimal desktop app for working with AI coding agents. Bring your own subscription, run agents side by side in threads, review their diffs, and keep control of what they change.
 
-## Development
+## Download
 
-This is a pnpm monorepo managed with Vite Plus. Install dependencies with `vp install`, then run `vp run dev` to start the development environment. See [docs/operations/00_development.md](docs/operations/00_development.md) for setup details.
+| Platform                   | Download                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| macOS (Apple Silicon, M1+) | [K2-Code-0.1.0-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.0/K2-Code-0.1.0-arm64.dmg) |
+| Windows                    | Coming soon                                                                                                      |
+| Linux                      | Coming soon                                                                                                      |
+
+All builds are on the [Releases page](https://github.com/manju342r/k2-code/releases).
+
+### Installing on macOS
+
+1. Open the `.dmg` and drag **K2 Code** into **Applications**.
+2. This beta build is not yet signed by Apple, so macOS blocks the first launch. Right-click **K2 Code** in Applications, choose **Open**, then click **Open** again.
+
+After the first launch, it opens normally.
+
+## Features
+
+- **Bring your own agent.** Works with the coding-agent CLIs you already use: Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, and more.
+- **Threads.** Run several agents at once, each in its own conversation, project, and optional Git worktree.
+- **Review changes.** See diffs for every turn, roll back to checkpoints, and commit from the app.
+- **Built-in tools.** Terminal, browser preview, file viewer, and voice input next to the chat.
+- **Remote access.** Connect to your K2 Code machine from another computer or your phone.
+- **Fast by design.** A lightweight local server and a responsive interface, even with long threads.
+
+## Requirements
+
+- A Mac with Apple Silicon (M1 or newer). Windows and Linux builds are coming.
+- At least one coding-agent CLI installed and signed in, such as Codex or Claude Code.
+
+## Build from source
+
+K2 Code is a pnpm monorepo built with Vite+ and requires Node.js 26.
+
+```sh
+vp install            # install dependencies
+vp run dev            # start the app in development mode
+vp run dist:desktop:dmg:arm64   # build a macOS DMG
+```
 
 ## License
 
-K2 Code is distributed under the MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
