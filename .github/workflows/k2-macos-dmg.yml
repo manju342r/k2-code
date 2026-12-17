@@ -49,7 +49,7 @@ jobs:
         run: vp run html-render:generate
 
       - name: Build unsigned DMG
-        run: vp run dist:desktop:dmg:arm64 --build-version 0.1.0 --verbose
+        run: vp run dist:desktop:dmg:arm64 --build-version 0.1.1 --verbose
 
       - name: Verify DMG and checksum
         shell: bash

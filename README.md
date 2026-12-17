@@ -8,7 +8,7 @@ K2 Code is a fast, minimal desktop app for working with AI coding agents. Bring 
 
 | Platform                   | Download                                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| macOS (Apple Silicon, M1+) | [K2-Code-0.1.0-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.0/K2-Code-0.1.0-arm64.dmg) |
+| macOS (Apple Silicon, M1+) | [K2-Code-0.1.1-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-arm64.dmg) |
 | Windows                    | Coming soon                                                                                                      |
 | Linux                      | Coming soon                                                                                                      |
 
