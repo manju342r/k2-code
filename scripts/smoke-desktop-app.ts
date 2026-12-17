@@ -121,6 +121,12 @@ try {
     }
     throw error;
   }
+  NodeFS.mkdirSync(artifactsDir, { recursive: true });
+  await page
+    .screenshot({ path: NodePath.join(artifactsDir, "window.png"), timeout: 10_000 })
+    .catch((artifactError) =>
+      console.error("Could not save the smoke check screenshot.", artifactError),
+    );
   console.log("Desktop launch check passed: the app opened and showed the seeded thread.");
 } catch (error) {
   console.error(`Desktop launch check failed while ${step}.`);
