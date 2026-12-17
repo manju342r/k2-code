@@ -53,7 +53,23 @@ jobs:
 
       # Unsigned, and without the bundled WSL runtime: the app runs natively on Windows.
       - name: Build unsigned installer
+        env:
+          K2CODE_DESKTOP_KEEP_STAGE: "true"
         run: vp run dist:desktop:win:x64 --build-version 0.1.1 --verbose
+
+      - name: List packaged files
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $unpacked = Get-ChildItem "$env:TEMP" -Directory -Filter 'k2code-desktop-win-stage-*' |
+            ForEach-Object { Get-ChildItem $_.FullName -Recurse -Directory -Filter 'win-unpacked' } | Select-Object -First 1
+          if (-not $unpacked) { Write-Host "No win-unpacked directory found."; exit 0 }
+          Write-Host "Packaged app: $($unpacked.FullName)"
+          $files = Get-ChildItem $unpacked.FullName -Recurse -File
+          Write-Host "Total files: $($files.Count)"
+          $files | ForEach-Object { $_.FullName.Substring($unpacked.FullName.Length + 1) } |
+            Group-Object { ($_ -split '\\')[0..([Math]::Min(3, ($_ -split '\\').Count - 1))] -join '\' } |
+            Sort-Object Count -Descending | Select-Object -First 40 Count, Name | Format-Table -AutoSize | Out-String -Width 300
 
       - name: Checksum installer
         run: |
