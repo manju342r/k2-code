@@ -12,6 +12,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import sharp from "sharp";
 
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
 import { encodePngIco, readPngDimensions, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
@@ -586,6 +587,20 @@ const renderVariant = Effect.fn("iconExport.renderVariant")(function* (
   });
 
   const ios = yield* render("iOS", 1024);
+  const macSourcePath = path.join(repositoryRoot, "assets/icon.svg");
+  const macSource = yield* fs.readFileString(macSourcePath);
+  // Classic macOS icons occupy an 824px square inside a transparent 1024px canvas.
+  const macSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">${macSource.replace(/<svg[^>]*>/, '<svg x="100" y="100" width="824" height="824" viewBox="0 0 128 128">')}</svg>`;
+  const macos = yield* Effect.tryPromise({
+    try: () => sharp(Buffer.from(macSvg)).png().toBuffer(),
+    catch: (cause) =>
+      new IconExportRenditionError({
+        sourcePath: macSourcePath,
+        outputPath: variant.outputs.macos,
+        expectedSize: 1024,
+        cause,
+      }),
+  });
   const icoRenditions = yield* Effect.forEach(
     WINDOWS_ICON_SIZES,
     (size) => render("iOS", size).pipe(Effect.map((contents) => ({ size, contents }))),
@@ -598,6 +613,7 @@ const renderVariant = Effect.fn("iconExport.renderVariant")(function* (
 
   return new Map<string, Buffer>([
     [variant.outputs.ios, ios],
+    [variant.outputs.macos, macos],
     [variant.outputs.universal, ios],
     [variant.outputs.appleTouch, yield* render("iOS", 180)],
     [variant.outputs.webIcon192, yield* render("iOS", 192)],

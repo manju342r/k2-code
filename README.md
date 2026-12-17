@@ -1,5 +1,7 @@
 # K2 Code
 
+<img src="assets/icon.svg" alt="K2 Code" width="96" height="96" />
+
 K2 Code is a coding-agent workspace for desktop, web, and mobile.
 
 ## Development
