@@ -2,41 +2,54 @@
  * The vendors' own install scripts for the CLIs K2 Code can set up on first run. The server runs
  * these and the clients show them, so both read this one table. None needs Node or sudo.
  */
-const VENDOR_CLI_INSTALL_COMMANDS = {
+const VENDOR_CLI_INSTALL_SPECS = {
   claudeAgent: {
     binary: "claude",
     posix: "curl -fsSL https://claude.ai/install.sh | bash",
-    windows: "irm https://claude.ai/install.ps1 | iex",
+    windowsUrl: "https://claude.ai/install.ps1",
+    env: {} as Readonly<Record<string, string>>,
   },
   codex: {
     binary: "codex",
-    // CODEX_NON_INTERACTIVE skips the script's "Start Codex now?" prompt.
-    posix: "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
-    windows: "$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex",
+    posix: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+    windowsUrl: "https://chatgpt.com/codex/install.ps1",
+    // Skips the script's "Start Codex now?" prompt when K2 Code runs it unattended.
+    env: { CODEX_NON_INTERACTIVE: "1" } as Readonly<Record<string, string>>,
   },
   antigravity: {
     binary: "agy",
     posix: "curl -fsSL https://antigravity.google/cli/install.sh | bash",
-    windows: "irm https://antigravity.google/cli/install.ps1 | iex",
+    windowsUrl: "https://antigravity.google/cli/install.ps1",
+    env: {} as Readonly<Record<string, string>>,
   },
 } as const;
 
-export type VendorCliInstallDriver = keyof typeof VENDOR_CLI_INSTALL_COMMANDS;
+export type VendorCliInstallDriver = keyof typeof VENDOR_CLI_INSTALL_SPECS;
 
 function isVendorCliInstallDriver(driver: string): driver is VendorCliInstallDriver {
-  return Object.hasOwn(VENDOR_CLI_INSTALL_COMMANDS, driver);
+  return Object.hasOwn(VENDOR_CLI_INSTALL_SPECS, driver);
 }
 
 export function vendorCliInstallCommand(
   driver: VendorCliInstallDriver,
   platform: "darwin" | "linux" | "windows" | "unknown",
 ): string {
-  const commands = VENDOR_CLI_INSTALL_COMMANDS[driver];
-  return platform === "windows" ? commands.windows : commands.posix;
+  const spec = VENDOR_CLI_INSTALL_SPECS[driver];
+  return platform === "windows" ? `irm ${spec.windowsUrl} | iex` : spec.posix;
+}
+
+export function vendorCliWindowsInstallUrl(driver: VendorCliInstallDriver): string {
+  return VENDOR_CLI_INSTALL_SPECS[driver].windowsUrl;
+}
+
+export function vendorCliInstallEnv(
+  driver: VendorCliInstallDriver,
+): Readonly<Record<string, string>> {
+  return VENDOR_CLI_INSTALL_SPECS[driver].env;
 }
 
 export function vendorCliBinary(driver: VendorCliInstallDriver): string {
-  return VENDOR_CLI_INSTALL_COMMANDS[driver].binary;
+  return VENDOR_CLI_INSTALL_SPECS[driver].binary;
 }
 
 /**
@@ -76,6 +89,6 @@ export function vendorCliInstallDirectories(input: {
   readonly home: string;
   readonly env: NodeJS.ProcessEnv;
 }): ReadonlyArray<string> {
-  const drivers = Object.keys(VENDOR_CLI_INSTALL_COMMANDS).filter(isVendorCliInstallDriver);
+  const drivers = Object.keys(VENDOR_CLI_INSTALL_SPECS).filter(isVendorCliInstallDriver);
   return [...new Set(drivers.map((driver) => vendorCliInstallDirectory(driver, input)))];
 }

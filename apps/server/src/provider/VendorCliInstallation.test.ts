@@ -4,7 +4,10 @@ import { assert, describe, it } from "@effect/vitest";
 import { ProviderDriverKind, type ProviderInstallState } from "@k2code/contracts";
 import { withVendorCliInstallPath } from "@k2code/provider-core/server/instanceEnvironment";
 import * as HostProcess from "@k2code/shared/HostProcess";
-import type { VendorCliInstallDriver } from "@k2code/shared/vendorCliInstall";
+import {
+  type VendorCliInstallDriver,
+  vendorCliInstallCommand,
+} from "@k2code/shared/vendorCliInstall";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -264,4 +267,85 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
       assert.strictEqual((yield* finished("claudeAgent", later.operationId)).phase, "failed");
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
+
+  it.live("passes CODEX_NON_INTERACTIVE=1 in the environment for Codex installs", () =>
+    Effect.gen(function* () {
+      const { fs, home, service, env, finished } = yield* makeHarness(
+        `printf '%s' "$CODEX_NON_INTERACTIVE" > "$T3_TEST_HOME/non-interactive"\nmkdir -p "$HOME/.local/bin"\ncat > "$HOME/.local/bin/codex" <<'EOF'\n#!/bin/sh\nprintf '%s\\n' 'codex-cli 0.179.0'\nEOF\nchmod +x "$HOME/.local/bin/codex"\n`,
+      );
+      const started = yield* service.start({ driver: "codex", env });
+      const done = yield* finished("codex", started.operationId);
+      assert.strictEqual(done.phase, "succeeded");
+      assert.strictEqual(yield* fs.readFileString(`${home}/non-interactive`), "1");
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+});
+
+describe("VendorCliInstallation Windows script preparation", () => {
+  it("shows clean vendor install commands without internal env prefixes", () => {
+    assert.strictEqual(
+      vendorCliInstallCommand("codex", "windows"),
+      "irm https://chatgpt.com/codex/install.ps1 | iex",
+    );
+    assert.strictEqual(
+      vendorCliInstallCommand("codex", "darwin"),
+      "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+    );
+    assert.strictEqual(
+      vendorCliInstallCommand("claudeAgent", "windows"),
+      "irm https://claude.ai/install.ps1 | iex",
+    );
+    assert.strictEqual(
+      vendorCliInstallCommand("antigravity", "windows"),
+      "irm https://antigravity.google/cli/install.ps1 | iex",
+    );
+  });
+
+  it("wraps Windows vendor scripts with PS 5.1 TLS, UseBasicParsing, and RuntimeInformation shims", () => {
+    const script = VendorCliInstallation.windowsInstallScript(
+      "https://chatgpt.com/codex/install.ps1",
+    );
+    assert.notInclude(script, '"');
+    assert.include(script, "[Net.SecurityProtocolType]::Tls12");
+    assert.include(script, "$PSDefaultParameterValues['Invoke-WebRequest:UseBasicParsing'] = $true");
+    assert.include(script, "$PSDefaultParameterValues['Invoke-RestMethod:UseBasicParsing'] = $true");
+    assert.include(script, "[System.Runtime.InteropServices.RuntimeInformation,mscorlib]");
+    assert.include(script, "Invoke-RestMethod -Uri 'https://chatgpt.com/codex/install.ps1'");
+  });
+
+  it("prepares Windows installer env with System32 first, non-interactive Codex, and clean PS 5.1 PSModulePath", () => {
+    const baseEnv: NodeJS.ProcessEnv = {
+      SystemRoot: String.raw`C:\Windows`,
+      Path: String.raw`C:\Program Files\Git\usr\bin;C:\Windows\System32\;C:\Tools`,
+      PSModulePath: String.raw`C:\Program Files\PowerShell\7\Modules`,
+      codex_non_interactive: "0",
+    };
+    const codexPs5 = VendorCliInstallation.prepareScriptEnvironment({
+      driver: "codex",
+      platform: "win32",
+      env: baseEnv,
+      stripPowerShellModulePath: true,
+    });
+    assert.strictEqual(codexPs5.CODEX_NON_INTERACTIVE, "1");
+    assert.isUndefined(codexPs5.codex_non_interactive);
+    assert.strictEqual(
+      codexPs5.Path,
+      String.raw`C:\Windows\System32;C:\Program Files\Git\usr\bin;C:\Tools`,
+    );
+    assert.isUndefined(codexPs5.PSModulePath);
+
+    const claudePwsh = VendorCliInstallation.prepareScriptEnvironment({
+      driver: "claudeAgent",
+      platform: "win32",
+      env: {
+        SystemRoot: String.raw`C:\Windows`,
+        Path: String.raw`C:\Tools`,
+        PSModulePath: String.raw`C:\Program Files\PowerShell\7\Modules`,
+      },
+      stripPowerShellModulePath: false,
+    });
+    assert.isUndefined(claudePwsh.CODEX_NON_INTERACTIVE);
+    assert.strictEqual(claudePwsh.Path, String.raw`C:\Windows\System32;C:\Tools`);
+    assert.strictEqual(claudePwsh.PSModulePath, String.raw`C:\Program Files\PowerShell\7\Modules`);
+  });
 });

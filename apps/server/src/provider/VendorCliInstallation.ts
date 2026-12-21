@@ -10,7 +10,10 @@ import {
   type VendorCliInstallDriver,
   vendorCliBinary,
   vendorCliInstallCommand,
+  vendorCliInstallEnv,
+  vendorCliWindowsInstallUrl,
 } from "@k2code/shared/vendorCliInstall";
+import { windowsPowerShellPath, windowsSystem32Path } from "@k2code/shared/windowsSystem";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -103,32 +106,71 @@ const sameEnvironment = (left: NodeJS.ProcessEnv, right: NodeJS.ProcessEnv) => {
   return keys.length === Object.keys(right).length && keys.every((key) => left[key] === right[key]);
 };
 
+/**
+ * Builds the PowerShell `-Command` script used to run a vendor Windows installer.
+ * Uses only single quotes so Windows argv quoting passes it intact, and applies
+ * PowerShell 5.1 compatibility shims (TLS 1.2, `-UseBasicParsing` for CVE-2025-54100,
+ * and `RuntimeInformation,mscorlib` for Codex's architecture check).
+ */
+export function windowsInstallScript(url: string): string {
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    "if ($PSVersionTable.PSVersion.Major -lt 6) { try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}; $PSDefaultParameterValues['Invoke-WebRequest:UseBasicParsing'] = $true; $PSDefaultParameterValues['Invoke-RestMethod:UseBasicParsing'] = $true }",
+    `$k2InstallScript = Invoke-RestMethod -Uri '${url}'`,
+    "if ($PSVersionTable.PSVersion.Major -lt 6) { $k2InstallScript = $k2InstallScript -replace '\\[System\\.Runtime\\.InteropServices\\.RuntimeInformation\\]', '[System.Runtime.InteropServices.RuntimeInformation,mscorlib]' }",
+    "Invoke-Expression $k2InstallScript",
+  ].join("; ");
+}
+
+export function prepareScriptEnvironment(input: {
+  readonly driver: VendorCliInstallDriver;
+  readonly platform: NodeJS.Platform;
+  readonly env: NodeJS.ProcessEnv;
+  readonly stripPowerShellModulePath: boolean;
+}): NodeJS.ProcessEnv {
+  const next: NodeJS.ProcessEnv = { ...input.env };
+  const windows = input.platform === "win32";
+  for (const [name, value] of Object.entries(vendorCliInstallEnv(input.driver))) {
+    if (windows) {
+      const upper = name.toUpperCase();
+      for (const existing of Object.keys(next)) {
+        if (existing.toUpperCase() === upper) delete next[existing];
+      }
+    }
+    next[name] = value;
+  }
+  if (!windows) return next;
+
+  // Keep Windows' built-in bsdtar ahead of Git/MSYS tar, which treats `C:\...` as a remote host.
+  const system32 = windowsSystem32Path(next, "").replace(/[\\/]+$/u, "");
+  const pathKey = Object.keys(next).findLast((key) => key.toUpperCase() === "PATH") ?? "PATH";
+  const currentPath = next[pathKey];
+  if (currentPath !== undefined) {
+    const normalizedSystem32 = system32.toLowerCase();
+    const entries = currentPath
+      .split(";")
+      .filter(
+        (entry) =>
+          entry.length > 0 && entry.replace(/[\\/]+$/u, "").toLowerCase() !== normalizedSystem32,
+      );
+    next[pathKey] = [system32, ...entries].join(";");
+  }
+
+  // PowerShell 7 module paths inherited by Windows PowerShell 5.1 break built-ins like Get-FileHash.
+  if (input.stripPowerShellModulePath) {
+    for (const key of Object.keys(next)) {
+      if (key.toUpperCase() === "PSMODULEPATH") delete next[key];
+    }
+  }
+  return next;
+}
+
 export interface VendorCliInstallationOptions {
   /** The program that runs a vendor command. Tests replace it; the server runs the vendor's script. */
   readonly scriptCommand?: (
     driver: VendorCliInstallDriver,
     platform: NodeJS.Platform,
   ) => { readonly command: string; readonly args: ReadonlyArray<string> };
-}
-
-function defaultScriptCommand(driver: VendorCliInstallDriver, platform: NodeJS.Platform) {
-  if (platform === "win32") {
-    return {
-      command: "powershell.exe",
-      args: [
-        "-NoProfile",
-        "-NonInteractive",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-Command",
-        vendorCliInstallCommand(driver, "windows"),
-      ],
-    };
-  }
-  return {
-    command: "/bin/sh",
-    args: ["-c", vendorCliInstallCommand(driver, platform === "darwin" ? "darwin" : "linux")],
-  };
 }
 
 export const make = Effect.fn("VendorCliInstallation.make")(function* (
@@ -141,7 +183,6 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
   const platform = yield* HostProcess.Platform;
   const home = yield* HostProcess.HomeDirectory;
   const serviceScope = yield* Effect.scope;
-  const scriptCommand = options.scriptCommand ?? defaultScriptCommand;
   const gate = yield* Semaphore.make(1);
 
   const idle = (driver: VendorCliInstallDriver): ProviderInstallState => ({
@@ -226,6 +267,36 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
     } satisfies VendorCliExecutable;
   });
 
+  const resolveDefaultScript = Effect.fn("VendorCliInstallation.resolveDefaultScript")(function* (
+    driver: VendorCliInstallDriver,
+    env: NodeJS.ProcessEnv,
+  ) {
+    if (platform === "win32") {
+      const pwsh = yield* resolveCommandPath("pwsh.exe", { env }).pipe(
+        Effect.provideService(HostProcess.Platform, platform),
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+      );
+      return {
+        command: pwsh ?? windowsPowerShellPath(env),
+        args: [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          windowsInstallScript(vendorCliWindowsInstallUrl(driver)),
+        ],
+        stripPowerShellModulePath: pwsh === null,
+      };
+    }
+    return {
+      command: "/bin/sh",
+      args: ["-c", vendorCliInstallCommand(driver, platform === "darwin" ? "darwin" : "linux")],
+      stripPowerShellModulePath: false,
+    };
+  });
+
   /**
    * Runs the vendor script to the end and returns its exit code. The script's output is read and
    * dropped: install status reaches every subscriber, so it never carries script text.
@@ -234,11 +305,20 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
     driver: VendorCliInstallDriver,
     env: NodeJS.ProcessEnv,
   ) {
-    const script = scriptCommand(driver, platform);
+    const script =
+      options.scriptCommand !== undefined
+        ? { ...options.scriptCommand(driver, platform), stripPowerShellModulePath: false }
+        : yield* resolveDefaultScript(driver, env);
+    const scriptEnv = prepareScriptEnvironment({
+      driver,
+      platform,
+      env,
+      stripPowerShellModulePath: script.stripPowerShellModulePath,
+    });
     return yield* Effect.gen(function* () {
       const child = yield* spawner.spawn(
         ChildProcess.make(script.command, script.args, {
-          env,
+          env: scriptEnv,
           extendEnv: false,
           // No TTY and no input: a script that asks a question reads end-of-file and stops.
           stdin: "ignore",
