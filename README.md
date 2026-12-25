@@ -8,12 +8,14 @@ K2 Code is a fast, minimal desktop app for working with AI coding agents. Bring 
 
 | Platform                   | Download                                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| macOS (Apple Silicon, M1+) | [K2-Code-0.1.1-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-arm64.dmg) |
-| Windows 10/11 (x64)        | [K2-Code-0.1.1-x64.exe](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-x64.exe)     |
-| Linux (x64), AppImage      | [K2-Code-x86_64.AppImage](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-x86_64.AppImage) |
-| Linux (x64), Debian/Ubuntu | [K2-Code-0.1.1-amd64.deb](https://github.com/manju342r/k2-code/releases/download/v0.1.1/K2-Code-0.1.1-amd64.deb) |
+| macOS (Apple Silicon, M1+) | [K2-Code-0.1.2-arm64.dmg](https://github.com/manju342r/k2-code/releases/download/v0.1.2/K2-Code-0.1.2-arm64.dmg) |
+| Windows 10/11 (x64)        | [K2-Code-0.1.2-x64.exe](https://github.com/manju342r/k2-code/releases/download/v0.1.2/K2-Code-0.1.2-x64.exe)     |
+| Linux (x64), AppImage      | [K2-Code-x86_64.AppImage](https://github.com/manju342r/k2-code/releases/download/v0.1.2/K2-Code-x86_64.AppImage) |
+| Linux (x64), Debian/Ubuntu | [K2-Code-0.1.2-amd64.deb](https://github.com/manju342r/k2-code/releases/download/v0.1.2/K2-Code-0.1.2-amd64.deb) |
 
-All builds are on the [Releases page](https://github.com/manju342r/k2-code/releases).
+Upgrading from 0.1.1 or earlier? Install 0.1.2 manually to get future update notices. K2 Code checks for stable releases at startup and hourly. You can also check in **Settings → About** or [watch releases on GitHub](https://github.com/manju342r/k2-code/releases).
+
+To report a problem, open **Settings → About → Report a bug**. The public GitHub form includes your app version. Remove private information before submitting.
 
 ### Installing on macOS
 
@@ -24,12 +26,12 @@ After the first launch, it opens normally.
 
 ### Installing on Windows
 
-Run `K2-Code-0.1.1-x64.exe`. It installs for your user account without needing admin rights and adds K2 Code to the Start menu. This beta isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
+Run `K2-Code-0.1.2-x64.exe`. It installs for your user account without needing admin rights and adds K2 Code to the Start menu. This beta isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
 
 ### Installing on Linux
 
 - **AppImage:** `chmod +x K2-Code-x86_64.AppImage`, then run it.
-- **Debian/Ubuntu:** `sudo apt install ./K2-Code-0.1.1-amd64.deb`, then open K2 Code from your app menu.
+- **Debian/Ubuntu:** `sudo apt install ./K2-Code-0.1.2-amd64.deb`, then open K2 Code from your app menu.
 
 ## Features
 
