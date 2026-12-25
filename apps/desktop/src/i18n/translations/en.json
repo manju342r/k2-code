@@ -1,4 +1,5 @@
 {
+  "2ae01ee16e65cbcb": "Download the latest installer from GitHub to update K2 Code.",
   "eb8939d7f18bd058": "K2 Code failed to start",
   "eb7a98801da6a8d7": "This T3 home is unavailable",
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
@@ -230,6 +231,5 @@
   "a99041bf11de0677": "Desktop config",
   "4188ef53a7b02ef1": "Images",
   "c38ec1ad5100c82e": "Manual update required",
-  "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "9836bb67559ddebc": "Open downloads"
 }

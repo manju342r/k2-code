@@ -32,7 +32,7 @@ export function AboutVersionTitle() {
       <span>
         <T>Version</T>
       </span>
-      <code className="text-2xs font-medium">
+      <code className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums">
         <SharedTooltipTrigger
           render={
             <InlineButton

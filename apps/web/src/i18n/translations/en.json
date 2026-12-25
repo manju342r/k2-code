@@ -1,4 +1,7 @@
 {
+  "2ae01ee16e65cbcb": "Download the latest installer from GitHub to update K2 Code.",
+  "ee94db73600adc9a": "Report a bug",
+  "98f0f31178cbfe3e": "Open a public GitHub issue. Leave out secrets and personal details.",
   "a412efdadf33bfca": "This model accepts audio. You can turn on raw audio in Voice settings.",
   "86e2b95d33827ca8": "Voice settings",
   "fb3692e31c480e22": "Record audio",
@@ -23201,7 +23204,6 @@
   "7396d44bd1e6a2d7": "Clear search",
   "17465962a6b31078": "No matching archived threads",
   "bf48d23c0e9359d6": "Try another title, project, or environment.",
-  "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "c38ec1ad5100c82e": "Manual update required",
   "bfd4ecb7c3b3287e": "Open downloads",
   "f463760dbdf1e4fa": ["Update K2 Code to ", ["version"], " manually on this machine."],

@@ -2,6 +2,11 @@ name: K2 Code macOS DMG
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the v prefix (e.g. 0.1.2)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     env:
+      BUILD_VERSION: ${{ inputs.version }}
       NODE_OPTIONS: --max-old-space-size=4096
       K2CODE_DESKTOP_SIGNED: "false"
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -49,7 +55,7 @@ jobs:
         run: vp run html-render:generate
 
       - name: Build unsigned DMG
-        run: vp run dist:desktop:dmg:arm64 --build-version 0.1.1 --verbose
+        run: vp run dist:desktop:dmg:arm64 --build-version "$BUILD_VERSION" --verbose
 
       - name: Verify DMG and checksum
         shell: bash

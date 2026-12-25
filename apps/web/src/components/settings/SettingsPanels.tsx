@@ -9,7 +9,7 @@ import {
   useResizeImageAttachments,
 } from "../../hooks/useResizeImageAttachments";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
-import { CheckIcon } from "lucide-react";
+import { BugIcon, CheckIcon, ExternalLinkIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -320,8 +320,10 @@ function AboutVersionSection() {
           <T>Open downloads</T>
         </Button>
       </>
-    ) : updateState?.enabled === false && disabledReason === null ? (
-      messages(manualUpdateGuidance)
+    ) : updateState?.status === "error" &&
+      updateState.errorContext === "check" &&
+      !updatesDenial ? (
+      gt`Could not check for updates`
     ) : action === "download" || action === "install" ? (
       gt`Update available.`
     ) : (
@@ -2647,6 +2649,27 @@ export function AboutSettingsPanel() {
             />
           </>
         )}
+        <SettingsRow
+          {...setting("report-bug")}
+          description={gt`Open a public GitHub issue. Leave out secrets and personal details.`}
+          control={
+            <Button
+              size="sm"
+              variant="outline"
+              render={
+                <a
+                  href={`https://github.com/manju342r/k2-code/issues/new?template=bug_report.yml&version=${encodeURIComponent(APP_VERSION)}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                />
+              }
+            >
+              <BugIcon aria-hidden="true" />
+              {messages(msg("Open GitHub"))}
+              <ExternalLinkIcon aria-hidden="true" />
+            </Button>
+          }
+        />
         <MobileAppSettingsRow />
         {primaryEnvironmentId === null ? null : (
           <SettingsRow

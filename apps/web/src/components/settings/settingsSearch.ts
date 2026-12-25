@@ -1119,6 +1119,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("generated thread titles prompt custom style naming rename regenerate")],
   },
   {
+    id: "report-bug",
+    title: msg("Report a bug"),
+    to: "/settings/about",
+    searchTerms: ["GitHub"],
+  },
+  {
     id: "app-version",
     title: msg("Version"),
     to: "/settings/about",

@@ -1,4 +1,7 @@
 {
+  "2ae01ee16e65cbcb": "Hämta det senaste installationsprogrammet från GitHub för att uppdatera K2 Code.",
+  "ee94db73600adc9a": "Rapportera ett fel",
+  "98f0f31178cbfe3e": "Skapa ett offentligt ärende på GitHub. Utelämna hemligheter och personuppgifter.",
   "a412efdadf33bfca": "Den här modellen stöder ljud. Du kan aktivera originalljud i röstinställningarna.",
   "86e2b95d33827ca8": "Röstinställningar",
   "fb3692e31c480e22": "Spela in ljud",
@@ -23336,7 +23339,6 @@
   "7396d44bd1e6a2d7": "Rensa sökning",
   "17465962a6b31078": "Inga matchande arkiverade trådar",
   "bf48d23c0e9359d6": "Prova en annan titel, ett annat projekt eller en annan miljö.",
-  "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "bfd4ecb7c3b3287e": "Öppna nedladdningssidan",
   "f463760dbdf1e4fa": ["Uppdatera K2 Code till ", ["version"], " manuellt på den här datorn."],

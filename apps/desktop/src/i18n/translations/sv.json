@@ -1,4 +1,5 @@
 {
+  "2ae01ee16e65cbcb": "Hämta det senaste installationsprogrammet från GitHub för att uppdatera K2 Code.",
   "eb8939d7f18bd058": "K2 Code kunde inte starta",
   "eb7a98801da6a8d7": "Den här T3-hemkatalogen är inte tillgänglig",
   "a296e790f9a214aa": ["Byt till ", ["requestedApp"], "?"],
@@ -235,6 +236,5 @@
   "a99041bf11de0677": "Skrivbordskonfiguration",
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
-  "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "9836bb67559ddebc": "Öppna nedladdningssidan"
 }

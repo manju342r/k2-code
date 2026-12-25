@@ -1,4 +1,7 @@
 {
+  "2ae01ee16e65cbcb": "Lade das neueste Installationsprogramm von GitHub herunter, um K2 Code zu aktualisieren.",
+  "ee94db73600adc9a": "Fehler melden",
+  "98f0f31178cbfe3e": "Erstelle ein öffentliches GitHub-Issue. Lass vertrauliche und persönliche Daten weg.",
   "a412efdadf33bfca": "Dieses Modell unterstützt Audio. Du kannst Originalaudio in den Spracheinstellungen aktivieren.",
   "86e2b95d33827ca8": "Spracheinstellungen",
   "fb3692e31c480e22": "Audio aufnehmen",
@@ -23570,7 +23573,6 @@
   "7396d44bd1e6a2d7": "Suche leeren",
   "17465962a6b31078": "Keine passenden archivierten Threads",
   "bf48d23c0e9359d6": "Versuch einen anderen Titel, ein anderes Projekt oder eine andere Umgebung.",
-  "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
   "c38ec1ad5100c82e": "Manuelles Update erforderlich",
   "bfd4ecb7c3b3287e": "Downloads öffnen",
   "f463760dbdf1e4fa": ["Aktualisiere K2 Code auf diesem Computer manuell auf ", ["version"], "."],

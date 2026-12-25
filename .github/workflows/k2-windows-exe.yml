@@ -2,6 +2,11 @@ name: K2 Code Windows EXE
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the v prefix (e.g. 0.1.2)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -19,6 +24,7 @@ jobs:
       run:
         shell: bash
     env:
+      BUILD_VERSION: ${{ inputs.version }}
       NODE_OPTIONS: --max-old-space-size=6144
       K2CODE_DESKTOP_SIGNED: "false"
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -55,7 +61,7 @@ jobs:
       - name: Build unsigned installer
         env:
           K2CODE_DESKTOP_KEEP_STAGE: "true"
-        run: vp run dist:desktop:win:x64 --build-version 0.1.1 --verbose
+        run: vp run dist:desktop:win:x64 --build-version "$BUILD_VERSION" --verbose
 
       - name: List packaged files
         if: ${{ failure() }}

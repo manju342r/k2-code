@@ -1,4 +1,7 @@
 {
+  "2ae01ee16e65cbcb": "Pobierz najnowszy instalator z GitHuba, aby zaktualizować K2 Code.",
+  "ee94db73600adc9a": "Zgłoś błąd",
+  "98f0f31178cbfe3e": "Utwórz publiczne zgłoszenie na GitHubie. Pomiń informacje poufne i dane osobowe.",
   "a412efdadf33bfca": "Ten model obsługuje dźwięk. W ustawieniach głosu możesz włączyć oryginalne audio.",
   "86e2b95d33827ca8": "Ustawienia głosu",
   "fb3692e31c480e22": "Nagraj dźwięk",
@@ -25176,7 +25179,6 @@
   "7396d44bd1e6a2d7": "Wyczyść wyszukiwanie",
   "17465962a6b31078": "Brak pasujących zarchiwizowanych wątków",
   "bf48d23c0e9359d6": "Spróbuj innego tytułu, projektu albo środowiska.",
-  "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "bfd4ecb7c3b3287e": "Otwórz stronę pobierania",
   "f463760dbdf1e4fa": [

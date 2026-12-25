@@ -18,6 +18,7 @@ import * as Effect from "effect/Effect";
 import * as HostProcess from "@k2code/shared/HostProcess";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
+import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
@@ -48,7 +49,7 @@ import {
   normalizeDesktopUpdateReleaseNotes,
   releaseNotesOfOfferedVersion,
 } from "./releaseNotes.ts";
-import { desktopUpdateChannelOf } from "@k2code/shared/cliRelease";
+import { CLI_RELEASE_REPOSITORY, desktopUpdateChannelOf } from "@k2code/shared/cliRelease";
 import { compareSemverVersions } from "@k2code/shared/semver";
 import {
   createInitialDesktopUpdateState,
@@ -92,6 +93,35 @@ const UpdateInfo = Schema.Struct({
   releaseDate: Schema.optional(Schema.String),
   downloadedFile: Schema.optional(Schema.String),
 });
+
+const decodeRelease = HttpClientResponse.schemaBodyJson(
+  Schema.Struct({
+    tag_name: Schema.String.check(Schema.isPattern(/^v?\d+\.\d+\.\d+$/)),
+    assets: Schema.Array(Schema.Struct({ name: Schema.String })),
+  }),
+);
+
+function latestInstallerVersion(platform: NodeJS.Platform, deb: boolean) {
+  const suffix =
+    platform === "darwin" ? ".dmg" : platform === "win32" ? ".exe" : deb ? ".deb" : ".AppImage";
+  return HttpClient.get(
+    `https://api.github.com/repos/${CLI_RELEASE_REPOSITORY}/releases/latest`,
+  ).pipe(
+    Effect.flatMap(HttpClientResponse.filterStatusOk),
+    Effect.flatMap(decodeRelease),
+    Effect.map((release) =>
+      release.assets.some((asset) => asset.name.endsWith(suffix))
+        ? release.tag_name.replace(/^v/, "")
+        : null,
+    ),
+    Effect.timeout("15 seconds"),
+    Effect.mapError(
+      (cause) =>
+        new ElectronUpdater.ElectronUpdaterCheckForUpdatesError({ channel: "latest", cause }),
+    ),
+    Effect.provide(FetchHttpClient.layer),
+  );
+}
 
 const DownloadProgressInfo = Schema.Struct({
   percent: Schema.Number,
@@ -493,11 +523,11 @@ export const make = Effect.gen(function* () {
 
   const officialFeed = Option.exists(
     appUpdateYmlConfig,
-    (feed) => feed.provider === "github" && feed.owner === "manju342r" && feed.repo === "k2code",
+    (feed) => feed.provider === "github" && `${feed.owner}/${feed.repo}` === CLI_RELEASE_REPOSITORY,
   );
   // AUR also unpacks AppImages. Leave system-owned copies to their package manager.
   const userId = yield* HostProcess.UserId;
-  const manualInstall =
+  const extractedAppImage =
     (mockUpdates || officialFeed) &&
     environment.platform === "linux" &&
     environment.isPackaged &&
@@ -511,6 +541,17 @@ export const make = Effect.gen(function* () {
       Effect.map((info) => info.type === "File" && Option.contains(info.uid, userId)),
       Effect.orElseSucceed(() => false),
     ));
+
+  // The unsigned K2 installers ship without electron-updater manifests.
+  const releaseNotifications =
+    officialFeed &&
+    !mockUpdates &&
+    policy.feedUrl === undefined &&
+    (environment.platform !== "linux" ||
+      isDebPackage ||
+      Option.isSome(config.appImagePath) ||
+      extractedAppImage);
+  const manualInstall = releaseNotifications || extractedAppImage;
 
   const resolveDisabledReason = Effect.sync(() => {
     return Option.fromNullishOr(
@@ -677,7 +718,15 @@ export const make = Effect.gen(function* () {
       }
       yield* logUpdaterInfo("checking for updates", { reason });
 
-      return yield* runUpdaterCheck(allowDowngrade).pipe(
+      const request =
+        releaseNotifications && state.channel === "latest"
+          ? latestInstallerVersion(environment.platform, isDebPackage).pipe(
+              Effect.flatMap((version) =>
+                version ? handleUpdateAvailable({ version }) : handleUpdateNotAvailable,
+              ),
+            )
+          : runUpdaterCheck(allowDowngrade);
+      return yield* request.pipe(
         Effect.andThen(Ref.set(lastCheckFailedRef, false)),
         Effect.as(true),
         Effect.catchTags({

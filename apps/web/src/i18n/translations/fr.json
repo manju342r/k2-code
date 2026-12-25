@@ -1,4 +1,7 @@
 {
+  "2ae01ee16e65cbcb": "Téléchargez le dernier programme d’installation sur GitHub pour mettre à jour K2 Code.",
+  "ee94db73600adc9a": "Signaler un bug",
+  "98f0f31178cbfe3e": "Ouvrez un ticket public sur GitHub. N’incluez aucune donnée confidentielle ou personnelle.",
   "a412efdadf33bfca": "Ce modèle accepte les fichiers audio. Vous pouvez activer l’audio brut dans les paramètres vocaux.",
   "86e2b95d33827ca8": "Paramètres vocaux",
   "fb3692e31c480e22": "Enregistrer un son",
@@ -23603,7 +23606,6 @@
   "7396d44bd1e6a2d7": "Effacer la recherche",
   "17465962a6b31078": "Aucun fil archivé correspondant",
   "bf48d23c0e9359d6": "Essayez un autre titre, projet ou environnement.",
-  "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
   "c38ec1ad5100c82e": "Mise à jour manuelle requise",
   "bfd4ecb7c3b3287e": "Voir les téléchargements",
   "f463760dbdf1e4fa": [

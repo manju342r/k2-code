@@ -2,6 +2,11 @@ name: K2 Code Linux AppImage
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the v prefix (e.g. 0.1.2)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
+      BUILD_VERSION: ${{ inputs.version }}
       NODE_OPTIONS: --max-old-space-size=6144
       K2CODE_DESKTOP_SIGNED: "false"
     steps:
@@ -53,7 +59,7 @@ jobs:
         run: vp run html-render:generate
 
       - name: Build AppImage and deb
-        run: vp run dist:desktop:linux --build-version 0.1.1 --verbose
+        run: vp run dist:desktop:linux --build-version "$BUILD_VERSION" --verbose
 
       - name: Checksum packages
         run: |
