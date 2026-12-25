@@ -65,6 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           cd release
+          test -s latest-linux.yml
           ls -la
           sha256sum *.AppImage *.deb > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -92,6 +93,8 @@ jobs:
           path: |
             release/*.AppImage
             release/*.deb
+            release/latest-linux.yml
+            release/*.blockmap
             release/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

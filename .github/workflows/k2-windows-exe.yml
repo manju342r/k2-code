@@ -81,6 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           cd release
+          test -s latest.yml
           ls -la
           sha256sum *.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -104,6 +105,8 @@ jobs:
           name: K2-Code-Windows-x64
           path: |
             release/*.exe
+            release/latest.yml
+            release/*.blockmap
             release/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

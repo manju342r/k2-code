@@ -18,7 +18,6 @@ import * as Effect from "effect/Effect";
 import * as HostProcess from "@k2code/shared/HostProcess";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
-import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
@@ -94,35 +93,6 @@ const UpdateInfo = Schema.Struct({
   downloadedFile: Schema.optional(Schema.String),
 });
 
-const decodeRelease = HttpClientResponse.schemaBodyJson(
-  Schema.Struct({
-    tag_name: Schema.String.check(Schema.isPattern(/^v?\d+\.\d+\.\d+$/)),
-    assets: Schema.Array(Schema.Struct({ name: Schema.String })),
-  }),
-);
-
-function latestInstallerVersion(platform: NodeJS.Platform, deb: boolean) {
-  const suffix =
-    platform === "darwin" ? ".dmg" : platform === "win32" ? ".exe" : deb ? ".deb" : ".AppImage";
-  return HttpClient.get(
-    `https://api.github.com/repos/${CLI_RELEASE_REPOSITORY}/releases/latest`,
-  ).pipe(
-    Effect.flatMap(HttpClientResponse.filterStatusOk),
-    Effect.flatMap(decodeRelease),
-    Effect.map((release) =>
-      release.assets.some((asset) => asset.name.endsWith(suffix))
-        ? release.tag_name.replace(/^v/, "")
-        : null,
-    ),
-    Effect.timeout("15 seconds"),
-    Effect.mapError(
-      (cause) =>
-        new ElectronUpdater.ElectronUpdaterCheckForUpdatesError({ channel: "latest", cause }),
-    ),
-    Effect.provide(FetchHttpClient.layer),
-  );
-}
-
 const DownloadProgressInfo = Schema.Struct({
   percent: Schema.Number,
 });
@@ -137,6 +107,9 @@ const DesktopUpdateInstallRecord = Schema.fromJsonString(
 const decodeInstallRecord = Schema.decodeUnknownEffect(DesktopUpdateInstallRecord);
 const encodeInstallRecord = Schema.encodeEffect(DesktopUpdateInstallRecord);
 
+const decodeMacMetadata = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(Schema.Struct({ k2codeAdHocMac: Schema.Boolean })),
+);
 const decodeAppUpdateYmlConfig = Schema.decodeUnknownEffect(AppUpdateYmlConfig);
 const decodeUpdateInfo = Schema.decodeUnknownEffect(UpdateInfo);
 const decodeDownloadProgressInfo = Schema.decodeUnknownEffect(DownloadProgressInfo);
@@ -527,7 +500,7 @@ export const make = Effect.gen(function* () {
   );
   // AUR also unpacks AppImages. Leave system-owned copies to their package manager.
   const userId = yield* HostProcess.UserId;
-  const extractedAppImage =
+  const manualInstall =
     (mockUpdates || officialFeed) &&
     environment.platform === "linux" &&
     environment.isPackaged &&
@@ -542,16 +515,19 @@ export const make = Effect.gen(function* () {
       Effect.orElseSucceed(() => false),
     ));
 
-  // The unsigned K2 installers ship without electron-updater manifests.
-  const releaseNotifications =
+  const useAdHocMacInstaller =
+    environment.platform === "darwin" &&
+    environment.isPackaged &&
     officialFeed &&
     !mockUpdates &&
     policy.feedUrl === undefined &&
-    (environment.platform !== "linux" ||
-      isDebPackage ||
-      Option.isSome(config.appImagePath) ||
-      extractedAppImage);
-  const manualInstall = releaseNotifications || extractedAppImage;
+    (yield* fileSystem
+      .readFileString(environment.path.join(environment.appRoot, "package.json"))
+      .pipe(
+        Effect.flatMap(decodeMacMetadata),
+        Effect.map((metadata) => metadata.k2codeAdHocMac),
+        Effect.orElseSucceed(() => false),
+      ));
 
   const resolveDisabledReason = Effect.sync(() => {
     return Option.fromNullishOr(
@@ -718,15 +694,7 @@ export const make = Effect.gen(function* () {
       }
       yield* logUpdaterInfo("checking for updates", { reason });
 
-      const request =
-        releaseNotifications && state.channel === "latest"
-          ? latestInstallerVersion(environment.platform, isDebPackage).pipe(
-              Effect.flatMap((version) =>
-                version ? handleUpdateAvailable({ version }) : handleUpdateNotAvailable,
-              ),
-            )
-          : runUpdaterCheck(allowDowngrade);
-      return yield* request.pipe(
+      return yield* runUpdaterCheck(allowDowngrade).pipe(
         Effect.andThen(Ref.set(lastCheckFailedRef, false)),
         Effect.as(true),
         Effect.catchTags({
@@ -1111,7 +1079,7 @@ export const make = Effect.gen(function* () {
           preparingInstall = preparation;
           const [prepared] = yield* Effect.all(
             [
-              Effect.exit(electronUpdater.prepareInstall),
+              Effect.exit(useAdHocMacInstaller ? Effect.void : electronUpdater.prepareInstall),
               Effect.forEach(
                 instances,
                 (instance) =>
@@ -1136,6 +1104,14 @@ export const make = Effect.gen(function* () {
           yield* electronUpdater.quitAndInstall({
             isSilent: true,
             isForceRunAfter: true,
+            ...(useAdHocMacInstaller
+              ? {
+                  macUpdate: {
+                    archive: Option.getOrNull(yield* Ref.get(downloadedFileRef)),
+                    version: state.downloadedVersion,
+                  },
+                }
+              : {}),
           });
           return { accepted: true, completed: false, failed: false };
         }).pipe(
@@ -1240,7 +1216,11 @@ export const make = Effect.gen(function* () {
         return;
     }
     const state = yield* Ref.get(updateStateRef);
-    if (state.status === "available" && state.availableVersion !== previousInstallTarget) {
+    if (
+      (!officialFeed || mockUpdates || policy.feedUrl !== undefined) &&
+      state.status === "available" &&
+      state.availableVersion !== previousInstallTarget
+    ) {
       yield* downloadAvailableUpdate(false);
     }
   });

@@ -983,6 +983,7 @@ interface StagePackageJson {
   readonly version: string;
   readonly buildVersion: string;
   readonly k2codeCommitHash: string;
+  readonly k2codeAdHocMac?: boolean;
   readonly k2codeWebAuthn?: MacWebAuthnEntitlements;
   readonly private: true;
   readonly packageManager: string;
@@ -4198,6 +4199,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     version: appVersion,
     buildVersion: appVersion,
     k2codeCommitHash: commitHash,
+    ...(options.platform === "mac" && !options.signed ? { k2codeAdHocMac: true } : {}),
     // Read by apps/desktop/src/preview/Passkeys.ts; must match the signed entitlements.
     ...(macWebAuthn ? { k2codeWebAuthn: macWebAuthn } : {}),
     private: true,

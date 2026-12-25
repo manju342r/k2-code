@@ -19,7 +19,15 @@ Unified release workflow: `.github/workflows/release.yml`. Beta is a product lab
 
 ## Update feed
 
-The desktop updater takes the higher version from GitHub's `releases.atom` and the `update-feed` release's `nightly.json`. It can also scan the GitHub API if Atom has no nightly. **Never delete the `update-feed` release.**
+### K2 Code stable desktop releases
+
+Run the three K2 desktop workflows at the same commit with the same version. Before publishing the draft as latest, attach the installers, Mac ZIP, blockmaps, and all three manifests (`latest.yml`, `latest-mac.yml`, `latest-linux.yml`) to the same GitHub release. Keep the original filenames and verify each manifest's file sizes and SHA-512 hashes against the attached files. The DMG alone cannot update a Mac. The ad hoc Mac build needs write access to the folder containing the app.
+
+Versions 0.1.2 and 0.1.3 can only open the downloads page. Users must install a build containing the direct updater once before they can download and install subsequent releases in the app.
+
+### Nightly releases
+
+The nightly desktop updater takes the higher version from GitHub's `releases.atom` and the `update-feed` release's `nightly.json`. It can also scan the GitHub API if Atom has no nightly. **Never delete the `update-feed` release.**
 
 - **Retrying a release.** Once a higher nightly ships, start a fresh run on `main`. Retrying an older run can use an old workflow that predates the rollback check.
 - **Pointer failure.** Each nightly and unpaused scheduled run checks `nightly.json` against the highest published nightly version and verifies repairs at the public download URL. Check the download and the GitHub release assets if verification fails. The next scheduled run retries the repair.

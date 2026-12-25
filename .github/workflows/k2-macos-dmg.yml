@@ -65,7 +65,8 @@ jobs:
             hdiutil verify "$image"
           done
           cd release
-          shasum -a 256 *.dmg > SHA256SUMS.txt
+          test -s latest-mac.yml
+          shasum -a 256 *.dmg *.zip > SHA256SUMS.txt
 
       - name: Upload installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -74,6 +75,8 @@ jobs:
           path: |
             release/*.dmg
             release/*.zip
+            release/latest-mac.yml
+            release/*.blockmap
             release/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 
 import * as Electron from "electron";
+import { installMacUpdate } from "./installMacUpdate.ts";
 import { AppImageUpdater, autoUpdater, DebUpdater, MacUpdater } from "electron-updater";
 
 type AutoUpdater = typeof autoUpdater;
@@ -202,6 +203,7 @@ export class ElectronUpdater extends Context.Service<
     readonly quitAndInstall: (options: {
       readonly isSilent: boolean;
       readonly isForceRunAfter: boolean;
+      readonly macUpdate?: { readonly archive: string | null; readonly version: string | null };
     }) => Effect.Effect<void, ElectronUpdaterQuitAndInstallError>;
     readonly on: <Args extends ReadonlyArray<unknown>>(
       eventName: string,
@@ -357,9 +359,29 @@ export const make = ElectronUpdater.of({
   quitAndInstall: Effect.fn("ElectronUpdater.quitAndInstall")(function ({
     isSilent,
     isForceRunAfter,
+    macUpdate,
   }) {
     return Effect.suspend(() => {
       const channel = autoUpdater.channel;
+      if (macUpdate && autoUpdater instanceof MacUpdater) {
+        return Effect.tryPromise({
+          try: async () => {
+            const { archive, version } = macUpdate;
+            const helper = (
+              autoUpdater as unknown as {
+                downloadedUpdateHelper?: { downloadedFileInfo?: { sha512?: string } };
+              }
+            ).downloadedUpdateHelper;
+            const checksum = helper?.downloadedFileInfo?.sha512;
+            if (!archive || !version || !checksum) throw new Error("Missing macOS update metadata");
+            await installMacUpdate(Electron.app.getPath("exe"), archive, version, checksum);
+            Electron.app.relaunch();
+            Electron.app.quit();
+          },
+          catch: (cause) =>
+            new ElectronUpdaterQuitAndInstallError({ channel, isSilent, isForceRunAfter, cause }),
+        });
+      }
       if (autoUpdater instanceof AppImageUpdater) relaunchWithoutInheritedDescriptors(autoUpdater);
       if (autoUpdater instanceof DebUpdater) {
         const updater = autoUpdater as unknown as DebUpdaterInternals;
