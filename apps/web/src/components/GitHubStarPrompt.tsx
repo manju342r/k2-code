@@ -161,7 +161,7 @@ export function startGitHubStarPromptSync(): () => void {
 }
 
 // Every close path (buttons, swipe, Escape, cross-tab sync) runs `onClose`; `dismiss` is idempotent.
-function showStarPrompt(environmentId: EnvironmentId, m: M) {
+function showStarPrompt(environmentId: EnvironmentId, m: M, canStarInPlace: boolean) {
   let closed = false;
   const close = () => toastManager.close(id);
   const openInBrowser = () => {
@@ -208,7 +208,9 @@ function showStarPrompt(environmentId: EnvironmentId, m: M) {
       if (activeToastId === id) activeToastId = null;
       dismiss();
     },
-    actionProps: { children: m(msg("Star on GitHub")), onClick: () => void starInPlace() },
+    actionProps: canStarInPlace
+      ? { children: m(msg("Star on GitHub")), onClick: () => void starInPlace() }
+      : { children: m(msg("Open GitHub")), onClick: openInBrowser },
     data: {
       actionLayout: "stacked-end",
       leadingIcon: <StarIcon aria-hidden className="size-4 text-warning-foreground" />,
@@ -310,14 +312,13 @@ export async function recordPromptSent(environmentId: EnvironmentId): Promise<vo
     );
     if (!hydrated || !canAsk()) return;
     const starred = await alreadyStarred(environmentId);
-    if (starred === undefined) return;
     if (starred) return dismiss();
     await waitForIdle();
     const m = await getMessages();
     // Another tab or server can dismiss while the check or the idle wait runs.
     if (!canAsk()) return;
     shownThisSession = true;
-    showStarPrompt(environmentId, m);
+    showStarPrompt(environmentId, m, starred === false);
   } finally {
     promptCheckInFlight = false;
   }
